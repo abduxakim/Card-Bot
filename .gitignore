@@ -1,0 +1,33 @@
+# Окружение Python
+.venv/
+__pycache__/
+*.pyc
+
+# Секреты: токены ботов. Образец без секретов остаётся в git.
+.env
+.env.*
+!.env.example
+
+# База и её служебные файлы: в ней личные финансы
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+
+# Резервные копии, логи, выгрузки
+*.old
+logs/
+*.xlsx
+
+# Кэши инструментов
+.pytest_cache/
+.ruff_cache/
+
+# Служебное: редакторы, ОС, протоколы /arena
+.vscode/
+.idea/
+.claude/settings.local.json
+.arena/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,4 @@
+# Dev tools only. ASCII comments here: pip on Windows may read this file in the system encoding.
+pytest
+pytest-asyncio
+ruff
