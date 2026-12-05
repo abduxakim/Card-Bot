@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     ADMIN_ID: int  # получает бэкапы и может вызвать /backup
 
     # Необязательные: здесь значение по умолчанию, .env может его заменить.
-    TIMEZONE: str = "Europe/London"
+    TIMEZONE: str = "Asia/Tashkent"
     DB_PATH: Path = Path("data/bot.db")
     BACKUP_DIR: Path = Path("data/backups")
     LOG_DIR: Path = Path("logs")
