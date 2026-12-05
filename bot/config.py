@@ -1,28 +1,40 @@
-import os
+"""Настройки приложения из .env через pydantic-settings.
+Подробное объяснение: Notion, страница Card Bot."""
 
-from dotenv import load_dotenv
 
-load_dotenv()
+from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# TODO (шаг 0): заменить код выше на Settings из pydantic-settings (решение T3).
-#   pydantic-settings уже установлен. Что должно получиться:
-#
-#   class Settings(BaseSettings):
-#       model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
-#
-#       BOT_TOKEN: str                # TODO: скрыть из логов и repr, подсказка: SecretStr
-#       ALLOWED_USER_IDS: list[int]   # без значения по умолчанию: бот не стартует без списка
-#       ADMIN_ID: int                 # кому уходят бэкапы и кто может вызвать /backup
-#       TIMEZONE: str = "Asia/Tashkent"
-#       DB_PATH: Path = Path("data/bot.db")
-#       BACKUP_DIR: Path = Path("data/backups")
-#       LOG_DIR: Path = Path("logs")
-#
-#   В .env список пиши как JSON: ALLOWED_USER_IDS=[111,222].
-#   Форма 111,222 падает с SettingsError.
-#
-# TODO (шаг 0): проверить, что TIMEZONE существует: ZoneInfo(...) на Windows требует tzdata.
-# TODO (шаг 1): рабочая база сейчас лежит в корне (bot.db), а план ведёт в data/bot.db.
-#   Она пуста, поэтому новую создаст раннер миграций. Старую не удаляй, пока он не заработает.
+
+class Settings(BaseSettings):
+    # Откуда читать настройки. Путь .env считается от папки запуска, а не от этого файла.
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8"
+    )
+
+    # Обязательные: если их нет в .env, бот не стартует и пишет, чего не хватает.
+    BOT_TOKEN: SecretStr  # в логах **********, настоящий токен: .get_secret_value()
+    ALLOWED_USER_IDS: list[int]  # в .env только JSON: [111,222]
+    ADMIN_ID: int  # получает бэкапы и может вызвать /backup
+
+    # Необязательные: здесь значение по умолчанию, .env может его заменить.
+    TIMEZONE: str = "Europe/London"
+    DB_PATH: Path = Path("data/bot.db")
+    BACKUP_DIR: Path = Path("data/backups")
+    LOG_DIR: Path = Path("logs")
+
+    # Своя проверка поля. ValueError внутри pydantic превращает в понятную ошибку с именем поля.
+    @field_validator("TIMEZONE")
+    @classmethod
+    def validate_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except ZoneInfoNotFoundError:
+            raise ValueError(f"Invalid timezone: {value}")
+        return value
+
+

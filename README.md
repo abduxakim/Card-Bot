@@ -9,6 +9,8 @@ Telegram-бот на aiogram 3.
 
 Установка зависимостей заново: `pip install -r requirements.txt`
 
+
+
 ## Как устроен проект
 
 Зависимости идут в одну сторону: `handlers → services → repository → db`.
