@@ -1,6 +1,13 @@
 """Тесты дат: границы месяца, таймзона и следующая дата оплаты."""
 
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
+
 import pytest
+
+from bot.utils.dates import to_db
+
+TZ = ZoneInfo("Asia/Tashkent")
 
 
 def test_month_bounds() -> None:
@@ -10,10 +17,21 @@ def test_month_bounds() -> None:
 
 
 def test_to_db_month_boundary() -> None:
-    # TODO (шаг 2): 1 ноября 00:30 в Ташкенте это 31 октября 19:30 по UTC.
-    #   В базу должно попасть '2026-11-01 00:30:00', а не октябрь.
-    # TODO (шаг 2): naive datetime должен быть отвергнут.
-    pytest.skip("TODO (шаг 2)")
+    # Так время приходит из Telegram (message.date в UTC): 1 ноября 00:30 в Ташкенте.
+    utc_time = datetime(2026, 10, 31, 19, 30, tzinfo=UTC)
+    assert to_db(utc_time, TZ) == "2026-11-01 00:30:00"
+
+
+def test_to_db_keeps_local_time() -> None:
+    # Время уже в Ташкенте (так вернёт now_local): меняется только формат.
+    local_time = datetime(2026, 11, 1, 0, 30, 5, tzinfo=TZ)
+    assert to_db(local_time, TZ) == "2026-11-01 00:30:05"
+
+
+def test_to_db_rejects_naive() -> None:
+    # Без tzinfo непонятно, чьё это время, поэтому to_db должна отказаться.
+    with pytest.raises(ValueError):
+        to_db(datetime(2026, 11, 1, 0, 30), TZ)
 
 
 def test_next_payment() -> None:

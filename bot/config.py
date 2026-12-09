@@ -33,8 +33,20 @@ class Settings(BaseSettings):
     def validate_timezone(cls, value: str) -> str:
         try:
             ZoneInfo(value)
-        except ZoneInfoNotFoundError:
-            raise ValueError(f"Invalid timezone: {value}")
+        # NotFound: такой зоны нет (Asia/Nowhere). ValueError: строка вообще не имя зоны ("", "../etc").
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError(f"Invalid timezone: {value!r}") from exc
         return value
 
-
+    # Проверка токена: pydantic пропускает пустую строку и заглушку, это ловим сами.
+    @field_validator("BOT_TOKEN")
+    @classmethod
+    def validate_bot_token(cls, value: SecretStr) -> SecretStr:
+        token_value = value.get_secret_value()
+        if not token_value:
+            raise ValueError("BOT_TOKEN is empty, put the token from @BotFather into .env")
+        # in ищет подстроку: "put-your-token" найдётся внутри заглушки из .env.example.
+        if "put-your-token" in token_value:
+            raise ValueError("BOT_TOKEN is still the placeholder from .env.example")
+        return value
+       
