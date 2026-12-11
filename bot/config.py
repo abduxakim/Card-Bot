@@ -1,7 +1,6 @@
 """Настройки приложения из .env через pydantic-settings.
 Подробное объяснение: Notion, страница Card Bot."""
 
-
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -11,10 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # Откуда читать настройки. Путь .env считается от папки запуска, а не от этого файла.
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8"
-    )
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
     # Обязательные: если их нет в .env, бот не стартует и пишет, чего не хватает.
     BOT_TOKEN: SecretStr  # в логах **********, настоящий токен: .get_secret_value()
@@ -44,9 +40,10 @@ class Settings(BaseSettings):
     def validate_bot_token(cls, value: SecretStr) -> SecretStr:
         token_value = value.get_secret_value()
         if not token_value:
-            raise ValueError("BOT_TOKEN is empty, put the token from @BotFather into .env")
+            raise ValueError(
+                "BOT_TOKEN is empty, put the token from @BotFather into .env"
+            )
         # in ищет подстроку: "put-your-token" найдётся внутри заглушки из .env.example.
         if "put-your-token" in token_value:
             raise ValueError("BOT_TOKEN is still the placeholder from .env.example")
         return value
-       

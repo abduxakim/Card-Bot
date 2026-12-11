@@ -22,7 +22,9 @@ class ReportService:
         # TODO (шаг 6): запросить HISTORY_PAGE_SIZE + 1 строк: лишняя строка покажет has_next.
         pass
 
-    async def month_rows(self, user_id: int, year: int, month: int) -> list[Transaction]:
+    async def month_rows(
+        self, user_id: int, year: int, month: int
+    ) -> list[Transaction]:
         """[нет в плане] Строки месяца для Excel."""
         # TODO (шаг 10): вызвать TransactionRepository.list_between.
         pass

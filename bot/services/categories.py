@@ -27,7 +27,9 @@ class CategoryService:
         # TODO (шаг 12): вызвать repository, при отсутствии записи NotFoundError.
         pass
 
-    async def set_mandatory(self, user_id: int, category_id: int, mandatory: bool) -> None:
+    async def set_mandatory(
+        self, user_id: int, category_id: int, mandatory: bool
+    ) -> None:
         """Меняет признак обязательности. Запрещает признак у дохода."""
         # TODO (шаг 12): проверить тип категории, у дохода бросить WrongCategoryTypeError.
         pass

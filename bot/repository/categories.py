@@ -36,7 +36,9 @@ class CategoryRepository:
         #   что записи нет. В плане здесь None, а тест изоляции ждёт ответ на чужой id.
         pass
 
-    async def set_mandatory(self, user_id: int, category_id: int, mandatory: bool) -> bool:
+    async def set_mandatory(
+        self, user_id: int, category_id: int, mandatory: bool
+    ) -> bool:
         """Меняет признак обязательности. True, если запись найдена."""
         # TODO (шаг 12): UPDATE и cursor.rowcount > 0.
         pass

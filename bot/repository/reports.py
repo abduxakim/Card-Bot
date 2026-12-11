@@ -18,7 +18,9 @@ class ReportRepository:
         # TODO (шаг 9): SUM с разбивкой по direction. Пустой период должен дать 0, а не None.
         pass
 
-    async def by_category(self, user_id: int, start: str, end: str) -> list[CategoryTotal]:
+    async def by_category(
+        self, user_id: int, start: str, end: str
+    ) -> list[CategoryTotal]:
         """Разбивка по категориям вместе с is_mandatory."""
         # TODO (шаг 9): JOIN categories, GROUP BY категории.
         pass

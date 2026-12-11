@@ -13,15 +13,16 @@ from main import create_dispatcher
 @pytest.mark.asyncio
 async def test_tz_reaches_handler() -> None:
     tz = ZoneInfo("Asia/Tashkent")
-    dp = create_dispatcher(tz)  # один вызов на все тесты: router нельзя подключить дважды
-    assert dp["tz"] is tz   
+    # Один вызов на все тесты: router нельзя подключить дважды.
+    dp = create_dispatcher(tz)
+    assert dp["tz"] is tz
 
     received = {}
 
     # Обработчик прямо на dp срабатывает раньше вложенных роутеров, поэтому fallback не помешает.
     async def capture(message: Message, tz: ZoneInfo) -> None:
         received["tz"] = tz
-    
+
     dp.message.register(capture)
 
     # Поддельное сообщение: feed_update прогоняет его через aiogram без обращения к Telegram.

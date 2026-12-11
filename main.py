@@ -3,6 +3,8 @@ import logging
 from zoneinfo import ZoneInfo
 
 from aiogram import Bot, Dispatcher
+from pydantic import ValidationError
+from pydantic_settings import SettingsError
 
 from bot.config import Settings
 from bot.handlers import router
@@ -21,13 +23,27 @@ def create_dispatcher(tz: ZoneInfo) -> Dispatcher:
     """Собирает Dispatcher без сети и без .env, поэтому его можно проверить в тестах."""
     dp = Dispatcher()
     dp["tz"] = tz  # попадёт в любой обработчик с аргументом tz: ZoneInfo
-    dp.include_router(router)  # router подключается один раз за процесс, второй раз RuntimeError
+    # router подключается один раз за процесс, второй раз RuntimeError.
+    dp.include_router(router)
     return dp
 
 
 async def main() -> None:
     # Settings читается здесь, а не при импорте: тесты импортируют main.py без .env.
-    settings = Settings()
+    try:
+        settings = Settings()
+    except ValidationError as exc:
+        for error in exc.errors():
+            # loc — кортеж вида ('BOT_TOKEN',), берём из него имя поля.
+            field = error["loc"][0]
+            # Убираем приставку pydantic, остаётся только наш текст из валидатора.
+            message = error["msg"].removeprefix("Value error, ")
+            logger.error("Ошибка в .env: %s: %s", field, message)
+        raise SystemExit(1) from None
+    except SettingsError as exc:
+        logger.error("Ошибка в .env: %s", exc)
+        raise SystemExit(1) from None  # Завершаем программу с кодом ошибки
+
     token = settings.BOT_TOKEN.get_secret_value()
     # TODO: проверка токена через Telegram API (bot.get_me()).
 
@@ -38,10 +54,12 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO,
-                        format="%(asctime)s | %(levelname)s | %(message)s")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
         logger.info("Бот остановлен")
-    

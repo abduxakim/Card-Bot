@@ -19,12 +19,16 @@ class TransactionRepository:
         # TODO (шаг 6): SELECT по паре user_id и id.
         pass
 
-    async def list_page(self, user_id: int, limit: int, offset: int) -> list[Transaction]:
+    async def list_page(
+        self, user_id: int, limit: int, offset: int
+    ) -> list[Transaction]:
         """Страница истории, новые сверху."""
         # TODO (шаг 6): ORDER BY occurred_at DESC, id DESC, затем LIMIT и OFFSET.
         pass
 
-    async def list_between(self, user_id: int, start: str, end: str) -> list[Transaction]:
+    async def list_between(
+        self, user_id: int, start: str, end: str
+    ) -> list[Transaction]:
         """[нет в плане] Все операции периода: их ждёт ExportService.monthly_xlsx."""
         # TODO (шаг 10): условия occurred_at >= start и occurred_at < end.
         pass
