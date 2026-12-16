@@ -50,7 +50,7 @@ def month_bounds(year: int, month: int) -> tuple[str, str]:
 
 def next_payment(current: date, interval: str, billing_day: int | None) -> date:
     """Следующая дата оплаты подписки."""
-    
+
     weekly = timedelta(weeks=1)
     if interval == "weekly":
         return current + weekly
